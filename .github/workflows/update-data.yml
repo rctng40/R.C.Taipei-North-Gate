@@ -1,0 +1,80 @@
+
+name: Update website data
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'data/trees/**'
+      - 'data/activities/**'
+      - '.github/workflows/update-data.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Install YAML parser
+        run: pip install pyyaml
+
+      - name: Generate JSON data
+        run: |
+          python - <<'PY'
+          import yaml
+          import json
+          from pathlib import Path
+
+          def read_collection(folder):
+              results = []
+
+              for file in sorted(Path(folder).glob('*.md')):
+                  text = file.read_text(encoding='utf-8')
+
+                  if not text.startswith('---'):
+                      continue
+
+                  parts = text.split('---', 2)
+                  if len(parts) < 3:
+                      continue
+
+                  data = yaml.safe_load(parts[1]) or {}
+                  results.append(data)
+
+              return results
+
+          trees = read_collection('data/trees')
+          activities = read_collection('data/activities')
+
+          Path('data/trees.json').write_text(
+              json.dumps(trees, ensure_ascii=False, indent=2),
+              encoding='utf-8'
+          )
+
+          Path('data/activities.json').write_text(
+              json.dumps(activities, ensure_ascii=False, indent=2),
+              encoding='utf-8'
+          )
+
+          print('Tree records:', len(trees))
+          print('Activity records:', len(activities))
+          PY
+
+      - name: Commit generated data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/trees.json data/activities.json
+          git diff --cached --quiet || git commit -m "Update website data"
+          git push
