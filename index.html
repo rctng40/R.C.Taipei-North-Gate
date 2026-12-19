@@ -311,79 +311,31 @@ function fitPlaqueText(element) {
   
 async function loadTrees() {
   const treeList = document.getElementById('tree-list');
-  const apiUrl = 'https://api.github.com/repos/rctng40/R.C.Taipei-North-Gate/contents/data/trees';
-
-  // 解析 CMS 的 YAML 文字資料
-  function parseTreeData(markdown) {
-    const match = markdown.match(/^---\s*\r?\n([\s\S]*?)\r?\n---/);
-    if (!match) return {};
-
-    const lines = match[1].split(/\r?\n/);
-    const data = {};
-
-    for (let i = 0; i < lines.length; i++) {
-      const field = lines[i].match(/^([a-zA-Z0-9_-]+):\s*(.*)$/);
-
-      if (!field) continue;
-
-      const key = field[1];
-      const value = field[2].trim();
-
-      // 處理多行故事內容
-      if (/^[|>][+-]?$/.test(value)) {
-        const content = [];
-
-        while (i + 1 < lines.length &&
-          (/^\s+/.test(lines[i + 1]) || lines[i + 1].trim() === '')) {
-          i++;
-          content.push(lines[i].trim());
-        }
-
-        data[key] = content.join('\n').trim();
-      } else {
-        data[key] = value.replace(/^["']|["']$/g, '');
-      }
-    }
-
-    return data;
-  }
 
   try {
-    const response = await fetch(apiUrl);
+    const response = await fetch('./data/trees.json?v=' + Date.now(), {
+      cache: 'no-store'
+    });
 
     if (!response.ok) {
       throw new Error('無法讀取樹木資料');
     }
 
-    const files = await response.json();
-const markdownFiles = files
-  .filter(file => file.name.endsWith('.md'))
-  .sort((a, b) => {
-    const nameA = a.name.replace(/\.md$/, '');
-    const nameB = b.name.replace(/\.md$/, '');
-    return nameB.localeCompare(nameA, undefined, { numeric: true });
-  });
-    
-    if (markdownFiles.length === 0) {
+    const trees = await response.json();
+
+    if (!trees.length) {
       treeList.textContent = '目前尚無樹木資料。';
       return;
     }
 
     treeList.replaceChildren();
 
-    for (const file of markdownFiles) {
-      const fileResponse = await fetch(file.download_url);
-      if (!fileResponse.ok) continue;
-
-      const markdown = await fileResponse.text();
-      const data = parseTreeData(markdown);
-
+    for (const data of trees) {
       const card = document.createElement('article');
       card.className = 'tree-card';
 
       const plaque = document.createElement('div');
       plaque.className = 'tree-plaque';
-      plaque.dataset.treeId = file.name.replace(/\.md$/, '');
 
       const img = document.createElement('img');
       img.src = 'https://raw.githubusercontent.com/rctng40/R.C.Taipei-North-Gate/main/uploads/tree-plaque-bg.jpg';
@@ -397,23 +349,17 @@ const markdownFiles = files
       author.className = 'plaque-author';
       author.textContent = data.author || '';
 
-plaque.append(img, story, author);
-card.appendChild(plaque);
-treeList.appendChild(card);
+      plaque.append(img, story, author);
+      card.appendChild(plaque);
+      treeList.appendChild(card);
 
-// 背景圖片載入後，自動調整故事文字大小
-img.onload = () => {
-  fitPlaqueText(story);
-};
+      img.onload = () => {
+        fitPlaqueText(story);
+      };
 
-// 如果圖片已經載入完成，立即計算
-if (img.complete && img.naturalHeight > 0) {
-  fitPlaqueText(story);
-}
-    }
-
-    if (!treeList.children.length) {
-      treeList.textContent = '目前沒有可顯示的樹木資料。';
+      if (img.complete && img.naturalHeight > 0) {
+        fitPlaqueText(story);
+      }
     }
 
   } catch (error) {
@@ -427,43 +373,26 @@ loadTrees();
 
 async function loadActivities() {
   const activityList = document.getElementById('activity-list');
-  const apiUrl = 'https://api.github.com/repos/rctng40/R.C.Taipei-North-Gate/contents/data/activities';
 
   try {
-    const response = await fetch(apiUrl);
+    const response = await fetch('./data/activities.json?v=' + Date.now(), {
+      cache: 'no-store'
+    });
 
     if (!response.ok) {
       throw new Error('無法讀取活動資料');
     }
 
-    const files = await response.json();
-    const markdownFiles = files.filter(file => file.name.endsWith('.md'));
+    const activities = await response.json();
 
-    if (markdownFiles.length === 0) {
+    if (!activities.length) {
       activityList.textContent = '目前尚無活動紀錄。';
       return;
     }
 
     activityList.replaceChildren();
 
-    for (const file of markdownFiles) {
-      const fileResponse = await fetch(file.download_url);
-      if (!fileResponse.ok) continue;
-
-      const markdown = await fileResponse.text();
-      const frontmatter = markdown.match(/^---\s*([\s\S]*?)\s*---/);
-
-      if (!frontmatter) continue;
-
-      const data = {};
-
-      frontmatter[1].split('\n').forEach(line => {
-        const match = line.match(/^([a-z_]+):\s*(.*)$/);
-        if (match) {
-          data[match[1]] = match[2].replace(/^["']|["']$/g, '').trim();
-        }
-      });
-
+    for (const data of activities) {
       const card = document.createElement('article');
       card.className = 'activity-card';
 
@@ -491,7 +420,7 @@ async function loadActivities() {
 
       const date = document.createElement('p');
       if (data.date) {
-        date.textContent = data.date.slice(0, 10).replace(/-/g, '/');
+        date.textContent = String(data.date).slice(0, 10).replace(/-/g, '/');
       }
 
       const description = document.createElement('p');
@@ -505,10 +434,6 @@ async function loadActivities() {
       activityList.appendChild(card);
     }
 
-    if (!activityList.children.length) {
-      activityList.textContent = '目前沒有可顯示的活動資料。';
-    }
-
   } catch (error) {
     console.error('活動資料讀取失敗：', error);
     activityList.textContent = '活動資料暫時無法載入，請稍後再試。';
@@ -516,7 +441,6 @@ async function loadActivities() {
 }
 
 loadActivities();
-
 </script>
 </body>
 </html>
