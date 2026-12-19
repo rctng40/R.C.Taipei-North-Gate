@@ -257,9 +257,9 @@ loadSiteSettings();
 <script>
   
 function fitPlaqueText(element) {
-  let minSize = 14;
+  let minSize = 1;
   let maxSize = 25;
-  let bestSize = minSize;
+  let bestSize = 1;
 
   while (minSize <= maxSize) {
     const size = Math.floor((minSize + maxSize) / 2);
@@ -275,11 +275,7 @@ function fitPlaqueText(element) {
   }
 
   element.style.fontSize = bestSize + 'px';
-
-  element.style.overflowY =
-    element.scrollHeight > element.clientHeight
-      ? 'auto'
-      : 'hidden';
+  element.style.overflow = 'hidden';
 }
   
 async function loadTrees() {
