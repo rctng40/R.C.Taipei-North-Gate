@@ -42,20 +42,63 @@ h2{font-size:34px;font-weight:500;letter-spacing:5px;color:#294532}
 .intro p:last-child,.section-desc{font-size:14px;line-height:2.2;color:#7c8579}
 .heading{display:flex;justify-content:space-between;align-items:end;margin-bottom:40px}
 .heading h2{margin-bottom:0}
-.tree-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:25px}
-.tree-card{background:white;box-shadow:0 5px 20px #263e3210}
-.tree-photo{height:230px;background:linear-gradient(145deg,#a7b79a,#536e50);display:flex;align-items:center;justify-content:center;color:#eaf0e5;font-size:14px;letter-spacing:4px}
-.tree-card:nth-child(2) .tree-photo{background:linear-gradient(145deg,#c2b99b,#71805c)}
-.tree-card:nth-child(3) .tree-photo{background:linear-gradient(145deg,#9eaa87,#3c6248)}
-.tree-photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
+
+.tree-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 30px;
 }
-.tree-info{padding:24px}
-.tree-info h3{font-size:21px;font-weight:500;margin:0 0 10px}
-.tree-info p{font-size:13px;color:#82877e;line-height:1.9}
+
+.tree-card {
+  background: transparent;
+  box-shadow: none;
+}
+
+.tree-plaque {
+  position: relative;
+  width: 100%;
+  cursor: zoom-in;
+  overflow: hidden;
+  box-shadow: 0 6px 22px rgba(38, 62, 50, 0.12);
+}
+
+.tree-plaque img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.plaque-story {
+  position: absolute;
+  top: 14%;
+  left: 12%;
+  right: 12%;
+  bottom: 25%;
+  overflow: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: center;
+  font-size: clamp(13px, 1.2vw, 17px);
+  line-height: 1.8;
+  color: #354139;
+}
+
+.plaque-author {
+  position: absolute;
+  right: 12%;
+  bottom: 14%;
+  max-width: 35%;
+  text-align: right;
+  font-size: clamp(11px, 1vw, 14px);
+  color: #454b43;
+}
+
+@media(max-width:700px) {
+  .tree-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 .activity-section{background:#eeeee4}
 .activity-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px}
 .activity-card{background:white}
