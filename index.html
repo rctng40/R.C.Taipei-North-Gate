@@ -334,9 +334,9 @@ const markdownFiles = files
   .sort((a, b) => {
     const nameA = a.name.replace(/\.md$/, '');
     const nameB = b.name.replace(/\.md$/, '');
-    return nameA.localeCompare(nameB, undefined, { numeric: true });
+    return nameB.localeCompare(nameA, undefined, { numeric: true });
   });
-
+    
     if (markdownFiles.length === 0) {
       treeList.textContent = '目前尚無樹木資料。';
       return;
