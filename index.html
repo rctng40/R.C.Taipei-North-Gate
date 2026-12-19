@@ -325,7 +325,7 @@ async function loadTrees() {
     }
 
     const files = await response.json();
-    const markdownFiles = files.filter(file => file.name.endsWith('.md'));
+    const markdownFiles = files.filter(file => file.name.endsWith('.md')).reverse();
 
     if (markdownFiles.length === 0) {
       treeList.textContent = '目前尚無樹木資料。';
