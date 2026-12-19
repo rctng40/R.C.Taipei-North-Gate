@@ -70,16 +70,25 @@ h2{font-size:34px;font-weight:500;letter-spacing:5px;color:#294532}
 
 .plaque-story {
   position: absolute;
-  top: 14%;
+  top: 12%;
   left: 12%;
   right: 12%;
-  bottom: 25%;
-  overflow: hidden;
+  bottom: 22%;
+
+  overflow-y: auto;
+  overflow-x: hidden;
+
   white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  text-align: center;
-  font-size: clamp(13px, 1.2vw, 17px);
-  line-height: 1.8;
+  overflow-wrap: break-word;
+  word-break: normal;
+
+  text-align: justify;
+  text-align-last: left;
+
+  font-family: "DFKai-SB", "標楷體", "BiauKai", "KaiTi", serif;
+  font-size: clamp(12px, 1.05vw, 15px);
+  line-height: 2;
+
   color: #354139;
 }
 
