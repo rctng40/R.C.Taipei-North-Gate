@@ -78,6 +78,7 @@ h2{font-size:34px;font-weight:500;letter-spacing:5px;color:#294532}
 
   overflow-y: auto;
   overflow-x: hidden;
+  scrollbar-width: none;
 
   white-space: pre-wrap;
   overflow-wrap: break-word;
@@ -86,11 +87,15 @@ h2{font-size:34px;font-weight:500;letter-spacing:5px;color:#294532}
   text-align-last: left;
 
   font-family: "DFKai-SB", "標楷體", "BiauKai", "KaiTi", serif;
-  font-size: clamp(15px, 3cqw, 28px);
+  font-size: clamp(14px, 2.5cqw, 25px);
   font-weight: 600;
-  line-height: 1.85;
+  line-height: 1.7;
 
   color: #292c26;
+}
+
+.plaque-story::-webkit-scrollbar {
+  display: none;
 }
   
 .plaque-author {
