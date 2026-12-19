@@ -261,6 +261,9 @@ function fitPlaqueText(element) {
   let maxSize = 25;
   let bestSize = 1;
 
+  // 暫時取消垂直置中，讓程式正確測量文字高度
+  element.style.display = 'block';
+
   while (minSize <= maxSize) {
     const size = Math.floor((minSize + maxSize) / 2);
 
@@ -276,6 +279,10 @@ function fitPlaqueText(element) {
 
   element.style.fontSize = bestSize + 'px';
   element.style.overflow = 'hidden';
+
+  // 恢復垂直置中
+  element.style.display = 'flex';
+  element.style.justifyContent = 'safe center';
 }
   
 async function loadTrees() {
