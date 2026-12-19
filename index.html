@@ -257,19 +257,43 @@ loadSiteSettings();
 <script>
   
 function fitPlaqueText(element) {
-  let minSize = 1;
+  let minSize = 12;
   let maxSize = 25;
-  let bestSize = 1;
+  let bestSize = 12;
 
-  // 暫時取消垂直置中，讓程式正確測量文字高度
-  element.style.display = 'block';
+  // 建立獨立的文字測量區域
+  const measure = document.createElement('div');
+  const style = getComputedStyle(element);
 
+  measure.style.cssText = `
+    position: fixed;
+    left: -10000px;
+    top: 0;
+    width: ${element.clientWidth}px;
+    height: auto;
+    display: block;
+    box-sizing: border-box;
+    padding: 0;
+    margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    font-family: ${style.fontFamily};
+    font-weight: ${style.fontWeight};
+    line-height: 1.7;
+    letter-spacing: ${style.letterSpacing};
+    visibility: hidden;
+  `;
+
+  measure.textContent = element.textContent;
+  document.body.appendChild(measure);
+
+  // 尋找能完整顯示文字的最大字體
   while (minSize <= maxSize) {
     const size = Math.floor((minSize + maxSize) / 2);
 
-    element.style.fontSize = size + 'px';
+    measure.style.fontSize = size + 'px';
 
-    if (element.scrollHeight <= element.clientHeight) {
+    if (measure.getBoundingClientRect().height <= element.clientHeight) {
       bestSize = size;
       minSize = size + 1;
     } else {
@@ -277,10 +301,10 @@ function fitPlaqueText(element) {
     }
   }
 
+  measure.remove();
+
   element.style.fontSize = bestSize + 'px';
   element.style.overflow = 'hidden';
-
-  // 恢復垂直置中
   element.style.display = 'flex';
   element.style.justifyContent = 'safe center';
 }
