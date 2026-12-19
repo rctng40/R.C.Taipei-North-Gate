@@ -21,30 +21,27 @@ content:
         label: 首頁背景照片
         type: image
 
+
   - name: trees
     label: 樹木典藏
     type: collection
     path: data/trees
     format: yaml-frontmatter
-    filename: 
+    filename:
       template: "{primary}.md"
       field: create
     view:
-      primary: name
+      primary: author
     fields:
-      - name: name
-        label: 樹木名稱
+      - name: story
+        label: 樹牌故事內容
+        type: text
+        required: true
+      - name: author
+        label: 作者署名
         type: string
         required: true
-      - name: latin_name
-        label: 樹木學名
-        type: string
-      - name: description
-        label: 樹木介紹
-        type: text
-      - name: image
-        label: 樹木照片
-        type: image
+
 
   - name: activities
     label: 活動紀錄
