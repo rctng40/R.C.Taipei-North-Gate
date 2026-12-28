@@ -345,6 +345,10 @@ function fitPlaqueText(element) {
   
 async function loadTrees() {
   const treeList = document.getElementById('tree-list');
+  const pagination = document.getElementById('tree-pagination');
+  const prevButton = document.getElementById('tree-prev');
+  const nextButton = document.getElementById('tree-next');
+  const pageInfo = document.getElementById('tree-page-info');
 
   try {
     const response = await fetch('./data/trees.json?v=' + Date.now(), {
@@ -359,46 +363,80 @@ async function loadTrees() {
 
     if (!trees.length) {
       treeList.textContent = '目前尚無樹木資料。';
+      pagination.hidden = true;
       return;
     }
 
-    treeList.replaceChildren();
+    let currentPage = 0;
+    const pageSize = 4;
+    const totalPages = Math.ceil(trees.length / pageSize);
 
-    for (const data of trees) {
-      const card = document.createElement('article');
-      card.className = 'tree-card';
+    function renderTreePage() {
+      const start = currentPage * pageSize;
+      const pageTrees = trees.slice(start, start + pageSize);
 
-      const plaque = document.createElement('div');
-      plaque.className = 'tree-plaque';
+      treeList.replaceChildren();
 
-      const img = document.createElement('img');
-      img.src = 'https://raw.githubusercontent.com/rctng40/R.C.Taipei-North-Gate/main/uploads/tree-plaque-bg.jpg';
-      img.alt = '樹牌背景';
+      for (const data of pageTrees) {
+        const card = document.createElement('article');
+        card.className = 'tree-card';
 
-      const story = document.createElement('div');
-      story.className = 'plaque-story';
-      story.textContent = data.story || '';
+        const plaque = document.createElement('div');
+        plaque.className = 'tree-plaque';
 
-      const author = document.createElement('div');
-      author.className = 'plaque-author';
-      author.textContent = data.author || '';
+        const img = document.createElement('img');
+        img.src = 'https://raw.githubusercontent.com/rctng40/R.C.Taipei-North-Gate/main/uploads/tree-plaque-bg.jpg';
+        img.alt = '樹牌背景';
 
-      plaque.append(img, story, author);
-      card.appendChild(plaque);
-      treeList.appendChild(card);
+        const story = document.createElement('div');
+        story.className = 'plaque-story';
+        story.textContent = data.story || '';
 
-      img.onload = () => {
-        fitPlaqueText(story);
-      };
+        const author = document.createElement('div');
+        author.className = 'plaque-author';
+        author.textContent = data.author || '';
 
-      if (img.complete && img.naturalHeight > 0) {
-        fitPlaqueText(story);
+        plaque.append(img, story, author);
+        card.appendChild(plaque);
+        treeList.appendChild(card);
+
+        img.onload = () => {
+          fitPlaqueText(story);
+        };
+
+        if (img.complete && img.naturalHeight > 0) {
+          fitPlaqueText(story);
+        }
       }
+
+      pageInfo.textContent = `${currentPage + 1} / ${totalPages}`;
+
+      prevButton.disabled = currentPage === 0;
+      nextButton.disabled = currentPage === totalPages - 1;
+
+      pagination.hidden = totalPages <= 1;
     }
+
+    prevButton.onclick = () => {
+      if (currentPage > 0) {
+        currentPage--;
+        renderTreePage();
+      }
+    };
+
+    nextButton.onclick = () => {
+      if (currentPage < totalPages - 1) {
+        currentPage++;
+        renderTreePage();
+      }
+    };
+
+    renderTreePage();
 
   } catch (error) {
     console.error('樹木資料讀取失敗：', error);
     treeList.textContent = '樹木資料暫時無法載入，請稍後再試。';
+    pagination.hidden = true;
   }
 }
 
