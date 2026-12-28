@@ -89,6 +89,38 @@ h2{font-size:34px;font-weight:500;letter-spacing:5px;color:#294532}
   background: transparent;
   box-shadow: none;
 }
+/* QR Code 區域 */
+.tree-qr {
+  margin-top: 14px;
+  text-align: center;
+}
+
+.tree-qr-button {
+  padding: 9px 22px;
+  border: 1px solid #9aa891;
+  background: transparent;
+  color: #405642;
+  font-family: inherit;
+  font-size: 13px;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.tree-qr-button:hover {
+  background: #405642;
+  color: white;
+}
+
+.tree-qr-image {
+  display: block;
+  width: 150px;
+  height: 150px;
+  margin: 15px auto 0;
+  padding: 8px;
+  background: white;
+  border: 1px solid #e0e4da;
+}
 
 .tree-plaque {
   position: relative;
@@ -409,6 +441,46 @@ async function loadTrees() {
         
         link.appendChild(plaque);
         card.appendChild(link);
+        
+        // 建立 QR Code 區域
+        const qrArea = document.createElement('div');
+        qrArea.className = 'tree-qr';
+        
+        const qrButton = document.createElement('button');
+        qrButton.type = 'button';
+        qrButton.className = 'tree-qr-button';
+        qrButton.textContent = '顯示 QR Code';
+        
+        const qrImage = document.createElement('img');
+        qrImage.className = 'tree-qr-image';
+        qrImage.alt = '這張樹牌的專屬 QR Code';
+        qrImage.hidden = true;
+        
+        // 點擊按鈕時顯示或收起 QR Code
+        qrButton.addEventListener('click', () => {
+          const isHidden = qrImage.hidden;
+        
+          if (isHidden && !qrImage.src) {
+            const targetUrl = new URL(
+              './tree.html?id=' + encodeURIComponent(data.id),
+              window.location.href
+            ).href;
+        
+            qrImage.src =
+              'https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=' +
+              encodeURIComponent(targetUrl);
+          }
+        
+          qrImage.hidden = !isHidden;
+          qrButton.textContent = isHidden
+            ? '收起 QR Code'
+            : '顯示 QR Code';
+        });
+        
+        qrArea.append(qrButton, qrImage);
+        
+        card.appendChild(link);
+        card.appendChild(qrArea);
         treeList.appendChild(card);
         
         img.onload = () => {
