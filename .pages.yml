@@ -23,7 +23,7 @@ content:
 
 
   - name: trees
-    label: 樹木典藏
+    label: 樹牌展示
     type: collection
     path: data/trees
     format: yaml-frontmatter
