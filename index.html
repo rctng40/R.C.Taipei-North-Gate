@@ -49,6 +49,42 @@ h2{font-size:34px;font-weight:500;letter-spacing:5px;color:#294532}
   gap: 30px;
 }
 
+.tree-pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 25px;
+  margin-top: 45px;
+  color: #52634f;
+  font-size: 14px;
+  letter-spacing: 2px;
+}
+
+.tree-pagination[hidden] {
+  display: none;
+}
+
+.tree-pagination button {
+  padding: 10px 22px;
+  border: 1px solid #9aa891;
+  background: transparent;
+  color: #405642;
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.tree-pagination button:hover:not(:disabled) {
+  background: #405642;
+  color: white;
+}
+
+.tree-pagination button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
 .tree-card {
   background: transparent;
   box-shadow: none;
@@ -167,6 +203,11 @@ nav{justify-content:center;gap:18px}
 </div>
 <div class="tree-grid" id="tree-list">
   <p class="section-desc">正在載入樹木資料……</p>
+</div>
+<div class="tree-pagination" id="tree-pagination" hidden>
+  <button type="button" id="tree-prev">← 上一頁</button>
+  <span id="tree-page-info">1 / 1</span>
+  <button type="button" id="tree-next">下一頁 →</button>
 </div>
 </section>
 
