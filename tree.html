@@ -87,6 +87,40 @@ body {
   line-height: 2;
   padding: 40px 20px;
 }
+  .tree-qr {
+  margin-top: 22px;
+  text-align: center;
+}
+
+.tree-qr-button {
+  padding: 10px 24px;
+  border: 1px solid #9aa891;
+  background: transparent;
+  color: #405642;
+  font-family: inherit;
+  font-size: 14px;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+
+.tree-qr-button:hover {
+  background: #405642;
+  color: white;
+}
+
+.tree-qr-image {
+  display: block;
+  width: 180px;
+  height: 180px;
+  margin: 15px auto 0;
+  padding: 8px;
+  background: white;
+  border: 1px solid #e0e4da;
+}
+
+.tree-qr-image[hidden] {
+  display: none;
+}
 </style>
 </head>
 
@@ -167,7 +201,48 @@ async function loadTree() {
     }
 
     container.appendChild(plaque);
-
+    // 建立專屬頁面的 QR Code 區域
+    const qrArea = document.createElement('div');
+    qrArea.className = 'tree-qr';
+    
+    const qrButton = document.createElement('button');
+    qrButton.type = 'button';
+    qrButton.className = 'tree-qr-button';
+    qrButton.textContent = '顯示 QR Code';
+    
+    const qrImage = document.createElement('img');
+    qrImage.className = 'tree-qr-image';
+    qrImage.alt = '這張樹牌的專屬 QR Code';
+    qrImage.hidden = true;
+    
+    qrButton.addEventListener('click', () => {
+      const isHidden = qrImage.hidden;
+    
+      if (isHidden && !qrImage.src) {
+        const targetUrl = window.location.href;
+    
+        qrImage.onerror = () => {
+          qrImage.onerror = null;
+          qrImage.src =
+            'https://quickchart.io/qr?text=' +
+            encodeURIComponent(targetUrl) +
+            '&size=300';
+        };
+    
+        qrImage.src =
+          'https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=' +
+          encodeURIComponent(targetUrl);
+      }
+    
+      qrImage.hidden = !isHidden;
+      qrButton.textContent = isHidden
+        ? '收起 QR Code'
+        : '顯示 QR Code';
+    });
+    
+    qrArea.append(qrButton, qrImage);
+    container.appendChild(qrArea);
+    
     img.onload = () => fitPlaqueText(story);
 
     if (img.complete && img.naturalHeight > 0) {
