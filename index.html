@@ -397,9 +397,20 @@ async function loadTrees() {
         author.textContent = data.author || '';
 
         plaque.append(img, story, author);
-        card.appendChild(plaque);
+        
+        // 建立樹牌專屬頁面連結
+        const link = document.createElement('a');
+        link.href = './tree.html?id=' + encodeURIComponent(data.id);
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.style.display = 'block';
+        link.style.color = 'inherit';
+        link.style.textDecoration = 'none';
+        
+        link.appendChild(plaque);
+        card.appendChild(link);
         treeList.appendChild(card);
-
+        
         img.onload = () => {
           fitPlaqueText(story);
         };
