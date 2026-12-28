@@ -78,6 +78,7 @@ jobs:
                       continue
 
                   data = yaml.safe_load(parts[1]) or {}
+                  data['id'] = file.stem
                   results.append(data)
 
               return results
