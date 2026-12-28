@@ -1,1 +1,192 @@
 
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>樹牌故事｜R.C. Taipei North Gate</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 40px 20px;
+  min-height: 100vh;
+  background: #f3f4ef;
+  font-family: 'Noto Serif TC', serif;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.tree-page {
+  width: 100%;
+  max-width: 850px;
+}
+
+.tree-plaque {
+  position: relative;
+  width: 100%;
+  line-height: 0;
+  box-shadow: 0 8px 30px #263e3220;
+  overflow: hidden;
+}
+
+.tree-plaque img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.plaque-story {
+  position: absolute;
+  top: 4%;
+  left: 4%;
+  right: 4%;
+  bottom: 22%;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+
+  overflow: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+
+  text-align: left;
+  font-family: DFKai-SB, 標楷體, BiauKai, KaiTi, serif;
+  font-size: 25px;
+  font-weight: 600;
+  line-height: 1.7;
+  color: #263326;
+}
+
+.plaque-author {
+  position: absolute;
+  right: 5%;
+  bottom: 17%;
+  max-width: 65%;
+
+  font-family: DFKai-SB, 標楷體, BiauKai, KaiTi, serif;
+  font-size: clamp(17px, 3.2cqw, 30px);
+  font-weight: 600;
+  line-height: 1.4;
+  color: #263326;
+  text-align: right;
+}
+
+.error-message {
+  color: #52634f;
+  text-align: center;
+  line-height: 2;
+  padding: 40px 20px;
+}
+</style>
+</head>
+
+<body>
+
+<main class="tree-page" id="tree-page">
+  <p class="error-message">正在載入樹牌……</p>
+</main>
+
+<script>
+const TREE_BACKGROUND =
+  'https://raw.githubusercontent.com/rctng40/R.C.Taipei-North-Gate/main/uploads/tree-plaque-bg.jpg';
+
+function fitPlaqueText(story) {
+  let fontSize = 25;
+
+  story.style.fontSize = fontSize + 'px';
+
+  while (
+    story.scrollHeight > story.clientHeight &&
+    fontSize > 4
+  ) {
+    fontSize -= 0.5;
+    story.style.fontSize = fontSize + 'px';
+  }
+}
+
+async function loadTree() {
+  const container = document.getElementById('tree-page');
+  const params = new URLSearchParams(window.location.search);
+  const treeId = params.get('id');
+
+  if (!treeId) {
+    container.innerHTML =
+      '<p class="error-message">沒有指定樹牌編號。</p>';
+    return;
+  }
+
+  try {
+    const response = await fetch('./data/trees.json?v=' + Date.now(), {
+      cache: 'no-store'
+    });
+
+    if (!response.ok) {
+      throw new Error('無法讀取樹牌資料');
+    }
+
+    const trees = await response.json();
+
+    const data = trees.find(tree => String(tree.id) === treeId);
+
+    if (!data) {
+      container.innerHTML =
+        '<p class="error-message">找不到這張樹牌。</p>';
+      return;
+    }
+
+    container.replaceChildren();
+
+    const plaque = document.createElement('div');
+    plaque.className = 'tree-plaque';
+
+    const img = document.createElement('img');
+    img.src = TREE_BACKGROUND;
+    img.alt = '樹牌背景';
+
+    const story = document.createElement('div');
+    story.className = 'plaque-story';
+    story.textContent = data.story || '';
+
+    plaque.append(img, story);
+
+    if (data.author && data.author.trim()) {
+      const author = document.createElement('div');
+      author.className = 'plaque-author';
+      author.textContent = data.author;
+      plaque.appendChild(author);
+    }
+
+    container.appendChild(plaque);
+
+    img.onload = () => fitPlaqueText(story);
+
+    if (img.complete && img.naturalHeight > 0) {
+      fitPlaqueText(story);
+    }
+
+    document.title = '樹牌故事｜R.C. Taipei North Gate';
+
+  } catch (error) {
+    console.error('樹牌載入失敗：', error);
+
+    container.innerHTML =
+      '<p class="error-message">樹牌資料暫時無法載入，請稍後再試。</p>';
+  }
+}
+
+loadTree();
+</script>
+
+</body>
+</html>
+
