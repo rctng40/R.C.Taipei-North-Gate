@@ -50,7 +50,7 @@ body {
   top: 4%;
   left: 4%;
   right: 4%;
-  bottom: 28%;
+  bottom: 34%;
 
   display: flex;
   flex-direction: column;
@@ -62,7 +62,7 @@ body {
 
   text-align: left;
   font-family: DFKai-SB, 標楷體, BiauKai, KaiTi, serif;
-  font-size: 25px;
+  font-size: 48px;
   font-weight: 600;
   line-height: 1.7;
   color: #263326;
@@ -71,15 +71,19 @@ body {
 .plaque-author {
   position: absolute;
   right: 5%;
-  bottom: 14%;
-  max-width: 55%;
+  bottom: 13%;
+  width: 90%;
+  max-height: 13%;
+  overflow: hidden;
 
   font-family: DFKai-SB, 標楷體, BiauKai, KaiTi, serif;
-  font-size: clamp(12px, 2.5cqw, 24px);
+  font-size: clamp(10px, 1.8cqw, 18px);
   font-weight: 600;
-  line-height: 1.4;
+  line-height: 1.3;
   color: #263326;
   text-align: right;
+
+  overflow-wrap: break-word;
 }
   
 .error-message {
