@@ -333,7 +333,6 @@ function fitPlaqueText(element) {
   let maxSize = 32;
   let bestSize = 4;
 
-  // 建立獨立的文字測量區域
   const measure = document.createElement('div');
   const style = getComputedStyle(element);
 
@@ -351,7 +350,7 @@ function fitPlaqueText(element) {
     overflow-wrap: break-word;
     font-family: ${style.fontFamily};
     font-weight: ${style.fontWeight};
-    line-height: 1.7;
+    line-height: ${style.lineHeight};
     letter-spacing: ${style.letterSpacing};
     visibility: hidden;
   `;
@@ -359,13 +358,13 @@ function fitPlaqueText(element) {
   measure.textContent = element.textContent;
   document.body.appendChild(measure);
 
-  // 尋找能完整顯示文字的最大字體
+  // 尋找最適合的字體大小
   while (minSize <= maxSize) {
     const size = Math.floor((minSize + maxSize) / 2);
 
     measure.style.fontSize = size + 'px';
 
-    if (measure.getBoundingClientRect().height <= element.clientHeight) {
+    if (measure.scrollHeight <= element.clientHeight) {
       bestSize = size;
       minSize = size + 1;
     } else {
@@ -375,10 +374,33 @@ function fitPlaqueText(element) {
 
   measure.remove();
 
+  // 套用字體大小
   element.style.fontSize = bestSize + 'px';
   element.style.overflow = 'hidden';
   element.style.display = 'flex';
   element.style.justifyContent = 'safe center';
+
+  // 實際排版後再次檢查
+  while (
+    element.scrollHeight > element.clientHeight + 1 &&
+    bestSize > 4
+  ) {
+    bestSize -= 0.5;
+    element.style.fontSize = bestSize + 'px';
+  }
+
+  // 最後確認是否完整
+  const isComplete =
+    element.scrollHeight <= element.clientHeight + 1;
+
+  if (!isComplete) {
+    console.warn(
+      '樹牌故事可能無法完整顯示：',
+      element.textContent
+    );
+  }
+
+  return isComplete;
 }
   
 async function loadTrees() {
