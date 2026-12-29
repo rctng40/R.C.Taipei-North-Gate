@@ -183,11 +183,21 @@ h2{font-size:34px;font-weight:500;letter-spacing:5px;color:#294532}
   overflow-wrap: break-word;
 }
 
-  .tree-story-warning {
-  margin: 10px 0 0;
+.tree-story-warning {
+  display: block;
+  margin: 10px auto 0;
+  padding: 6px 14px;
+  border: 1px solid #9a6840;
+  border-radius: 20px;
+  background: transparent;
   color: #9a6840;
   font-size: 13px;
-  text-align: center;
+  cursor: pointer;
+}
+
+.tree-story-warning:hover {
+  background: #9a6840;
+  color: white;
 }
 
 .tree-story-warning[hidden] {
@@ -474,11 +484,76 @@ async function loadTrees() {
         
         qrArea.append(qrButton, qrImage);
         
-        // 建立故事超出範圍時的提醒
-        const warning = document.createElement('p');
+        // 建立查看完整故事按鈕
+        const warning = document.createElement('button');
+        warning.type = 'button';
         warning.className = 'tree-story-warning';
-        warning.textContent = '故事較長，建議調整內容';
+        warning.textContent = '點擊查看完整故事';
         warning.hidden = true;
+        
+        // 點擊後顯示完整故事
+        warning.addEventListener('click', () => {
+          const overlay = document.createElement('div');
+        
+          overlay.style.cssText = `
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background: rgba(0, 0, 0, 0.65);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+          `;
+        
+          const content = document.createElement('div');
+        
+          content.style.cssText = `
+            position: relative;
+            width: min(700px, 100%);
+            max-height: 85vh;
+            overflow-y: auto;
+            padding: 35px;
+            background: #f8f6ef;
+            color: #292c26;
+            border-radius: 10px;
+            font-family: "DFKai-SB", "標楷體", "BiauKai", "KaiTi", serif;
+            font-size: 20px;
+            line-height: 2;
+            white-space: pre-wrap;
+            overflow-wrap: break-word;
+          `;
+        
+          const closeButton = document.createElement('button');
+          closeButton.textContent = '關閉';
+          closeButton.style.cssText = `
+            display: block;
+            margin: 25px auto 0;
+            padding: 8px 24px;
+            border: none;
+            border-radius: 20px;
+            background: #355b40;
+            color: white;
+            cursor: pointer;
+            font-size: 15px;
+          `;
+        
+          content.textContent = story.textContent;
+        
+          closeButton.addEventListener('click', () => {
+            overlay.remove();
+          });
+        
+          overlay.addEventListener('click', (event) => {
+            if (event.target === overlay) {
+              overlay.remove();
+            }
+          });
+        
+          content.appendChild(closeButton);
+          overlay.appendChild(content);
+          document.body.appendChild(overlay);
+        });
         
         // 加入樹牌、提醒與 QR Code
         card.appendChild(link);
