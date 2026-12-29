@@ -183,6 +183,17 @@ h2{font-size:34px;font-weight:500;letter-spacing:5px;color:#294532}
   overflow-wrap: break-word;
 }
 
+  .tree-story-warning {
+  margin: 10px 0 0;
+  color: #9a6840;
+  font-size: 13px;
+  text-align: center;
+}
+
+.tree-story-warning[hidden] {
+  display: none;
+}
+  
 @media(max-width:700px) {
   .tree-grid {
     grid-template-columns: 1fr;
@@ -329,78 +340,35 @@ loadSiteSettings();
 <script>
   
 function fitPlaqueText(element) {
-  let minSize = 4;
-  let maxSize = 32;
-  let bestSize = 4;
+  const minSize = 8;
+  const maxSize = 32;
 
-  const measure = document.createElement('div');
-  const style = getComputedStyle(element);
+  let low = minSize;
+  let high = maxSize;
+  let bestSize = minSize;
 
-  measure.style.cssText = `
-    position: fixed;
-    left: -10000px;
-    top: 0;
-    width: ${element.clientWidth}px;
-    height: auto;
-    display: block;
-    box-sizing: border-box;
-    padding: 0;
-    margin: 0;
-    white-space: pre-wrap;
-    overflow-wrap: break-word;
-    font-family: ${style.fontFamily};
-    font-weight: ${style.fontWeight};
-    line-height: ${style.lineHeight};
-    letter-spacing: ${style.letterSpacing};
-    visibility: hidden;
-  `;
+  // 尋找能完整顯示故事的最大字體
+  while (low <= high) {
+    const size = Math.floor((low + high) / 2);
 
-  measure.textContent = element.textContent;
-  document.body.appendChild(measure);
+    element.style.fontSize = size + 'px';
 
-  // 尋找最適合的字體大小
-  while (minSize <= maxSize) {
-    const size = Math.floor((minSize + maxSize) / 2);
-
-    measure.style.fontSize = size + 'px';
-
-    if (measure.scrollHeight <= element.clientHeight) {
+    if (element.scrollHeight <= element.clientHeight + 1) {
       bestSize = size;
-      minSize = size + 1;
+      low = size + 1;
     } else {
-      maxSize = size - 1;
+      high = size - 1;
     }
   }
 
-  measure.remove();
-
-  // 套用字體大小
+  // 套用最後找到的字體大小
   element.style.fontSize = bestSize + 'px';
   element.style.overflow = 'hidden';
   element.style.display = 'flex';
   element.style.justifyContent = 'safe center';
 
-  // 實際排版後再次檢查
-  while (
-    element.scrollHeight > element.clientHeight + 1 &&
-    bestSize > 4
-  ) {
-    bestSize -= 0.5;
-    element.style.fontSize = bestSize + 'px';
-  }
-
-  // 最後確認是否完整
-  const isComplete =
-    element.scrollHeight <= element.clientHeight + 1;
-
-  if (!isComplete) {
-    console.warn(
-      '樹牌故事可能無法完整顯示：',
-      element.textContent
-    );
-  }
-
-  return isComplete;
+  // 確認最終排版是否完整
+  return element.scrollHeight <= element.clientHeight + 1;
 }
   
 async function loadTrees() {
@@ -468,8 +436,7 @@ async function loadTrees() {
         link.style.textDecoration = 'none';
         
         link.appendChild(plaque);
-        card.appendChild(link);
-        
+      
         // 建立 QR Code 區域
         const qrArea = document.createElement('div');
         qrArea.className = 'tree-qr';
@@ -507,16 +474,29 @@ async function loadTrees() {
         
         qrArea.append(qrButton, qrImage);
         
+        // 建立故事超出範圍時的提醒
+        const warning = document.createElement('p');
+        warning.className = 'tree-story-warning';
+        warning.textContent = '故事較長，建議調整內容';
+        warning.hidden = true;
+        
+        // 加入樹牌、提醒與 QR Code
         card.appendChild(link);
+        card.appendChild(warning);
         card.appendChild(qrArea);
+        
         treeList.appendChild(card);
         
-        img.onload = () => {
-          fitPlaqueText(story);
-        };
-
+        // 自動調整故事字體並檢查是否完整
+        function adjustPlaqueText() {
+          const isComplete = fitPlaqueText(story);
+          warning.hidden = isComplete;
+        }
+        
+        img.onload = adjustPlaqueText;
+        
         if (img.complete && img.naturalHeight > 0) {
-          fitPlaqueText(story);
+          adjustPlaqueText();
         }
       }
 
